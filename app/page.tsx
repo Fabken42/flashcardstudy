@@ -1,65 +1,102 @@
-import Image from "next/image";
+'use client';
+
+import { useEffect, useState } from 'react';
+import { ListManager } from '../components/ListManager';
+import { FlashcardForm } from '../components/FlashcardForm';
+import { FlashcardList } from '../components/FlashcardList';
+import { StudyMode } from '../components/StudyMode';
+import { useFlashcardStore } from '../stores/flashcardStore';
+import { Toaster } from 'react-hot-toast';
 
 export default function Home() {
+  const [activeTab, setActiveTab] = useState<'manage' | 'study' | 'cards'>('manage');
+  const { loadFromLocalStorage, currentListId } = useFlashcardStore();
+
+  useEffect(() => {
+    loadFromLocalStorage();
+  }, [loadFromLocalStorage]);
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
+    <div className="min-h-screen bg-gray-100 dark:bg-gray-900 py-8 transition-colors duration-200">
+      <div className="container mx-auto px-4 max-w-6xl">
+        {/* Header */}
+        <header className="text-center mb-8">
+          <h1 className="text-4xl font-bold text-gray-800 dark:text-white mb-2">
+            Flashcard Study
           </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+          <p className="text-gray-600 dark:text-gray-300">
+            Crie, estude e gerencie seus flashcards de forma eficiente
           </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+        </header>
+
+        {/* Navigation */}
+        <div className="flex border-b border-gray-200 dark:border-gray-700 mb-6">
+          <button
+            onClick={() => setActiveTab('manage')}
+            className={`flex-1 py-3 font-medium ${
+              activeTab === 'manage'
+                ? 'text-blue-600 dark:text-blue-400 border-b-2 border-blue-600 dark:border-blue-400'
+                : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300'
+            }`}
           >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+            Gerenciar Listas
+          </button>
+          <button
+            onClick={() => setActiveTab('cards')}
+            className={`flex-1 py-3 font-medium ${
+              activeTab === 'cards'
+                ? 'text-blue-600 dark:text-blue-400 border-b-2 border-blue-600 dark:border-blue-400'
+                : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300'
+            }`}
+            disabled={!currentListId}
           >
-            Documentation
-          </a>
+            Flashcards
+          </button>
+          <button
+            onClick={() => setActiveTab('study')}
+            className={`flex-1 py-3 font-medium ${
+              activeTab === 'study'
+                ? 'text-blue-600 dark:text-blue-400 border-b-2 border-blue-600 dark:border-blue-400'
+                : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300'
+            }`}
+            disabled={!currentListId}
+          >
+            Estudar
+          </button>
         </div>
-      </main>
+
+        {/* Content */}
+        <div className="space-y-6">
+          {activeTab === 'manage' && <ListManager setActiveTab={setActiveTab} />}
+          
+          {activeTab === 'cards' && currentListId && (
+            <>
+              <FlashcardForm />
+              <FlashcardList />
+            </>
+          )}
+          
+          {activeTab === 'study' && currentListId && <StudyMode />}
+          
+          {!currentListId && (activeTab === 'cards' || activeTab === 'study') && (
+            <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6 text-center">
+              <p className="text-gray-500 dark:text-gray-400">
+                Selecione uma lista primeiro na aba "Gerenciar Listas"
+              </p>
+            </div>
+          )}
+        </div>
+      </div>
+      <Toaster 
+        position="top-right"
+        toastOptions={{
+          duration: 3000,
+          style: {
+            background: '#1f2937',
+            color: '#fff',
+          },
+        }}
+      />
     </div>
   );
 }
